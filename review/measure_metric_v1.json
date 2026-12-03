@@ -1,0 +1,812 @@
+{
+ "model_hash": "8d1600b278a3d8e15c3d7af408a86e7c47acd987a899bf5eeee6b2c72192eb47",
+ "shards": 33,
+ "max_docs_per_shard": 2,
+ "window": 2048,
+ "device": "cpu",
+ "dtype": "float32",
+ "A_shipped": {
+  "bpb": 2.3174584264508384,
+  "per_lane": {
+   "code-adjacent": 2.77862820611513,
+   "code": 3.549648607674182,
+   "english": 1.768151166050091,
+   "indic": 2.0789922510386583,
+   "math": 3.0310984967885832,
+   "science": 1.7089613412518958
+  },
+  "bits": {
+   "code-adjacent": 79882.78229760387,
+   "code": 231738.80935200898,
+   "english": 26113.824571393794,
+   "indic": 753603.506117748,
+   "math": 18423.01666348101,
+   "science": 9790.63952403211
+  },
+  "bytes": {
+   "code-adjacent": 28749,
+   "code": 65285,
+   "english": 14769,
+   "indic": 362485,
+   "math": 6078,
+   "science": 5729
+  },
+  "tokens": {
+   "code-adjacent": 7671,
+   "code": 18061,
+   "english": 3362,
+   "indic": 44549,
+   "math": 2196,
+   "science": 1243
+  },
+  "docs": {
+   "code-adjacent": 6,
+   "code": 12,
+   "english": 2,
+   "indic": 42,
+   "math": 2,
+   "science": 2
+  },
+  "definition": "metric_v1 (#971): pooled bits / pooled n_raw_bytes, validation split, one leading EOS per document, window 2048",
+  "seconds": 199.7
+ },
+ "B_pr_default_production_rule": {
+  "bpb": 2.3174584264508384,
+  "per_lane": {
+   "code-adjacent": 2.77862820611513,
+   "code": 3.549648607674182,
+   "english": 1.768151166050091,
+   "indic": 2.0789922510386583,
+   "math": 3.0310984967885832,
+   "science": 1.7089613412518958
+  },
+  "per_pack": {
+   "cadj-commits": {
+    "lane": "code-adjacent",
+    "bpb": 3.227774331618331,
+    "bits": 8847.329442965845,
+    "bytes": 2741
+   },
+   "cadj-notebooks": {
+    "lane": "code-adjacent",
+    "bpb": 2.8383639271212395,
+    "bits": 59858.25685905982,
+    "bytes": 21089
+   },
+   "cadj-stackexchange": {
+    "lane": "code-adjacent",
+    "bpb": 2.2722496433377155,
+    "bits": 11177.195995578222,
+    "bytes": 4919
+   },
+   "code-cpp": {
+    "lane": "code",
+    "bpb": 3.817962826018169,
+    "bits": 12801.629355638921,
+    "bytes": 3353
+   },
+   "code-go": {
+    "lane": "code",
+    "bpb": 4.627076168231255,
+    "bits": 25402.64816358959,
+    "bytes": 5490
+   },
+   "code-java": {
+    "lane": "code",
+    "bpb": 3.651281833984888,
+    "bits": 2325.8665282483735,
+    "bytes": 637
+   },
+   "code-js-ts": {
+    "lane": "code",
+    "bpb": 3.5536083611269538,
+    "bits": 56907.48429508704,
+    "bytes": 16014
+   },
+   "code-python": {
+    "lane": "code",
+    "bpb": 3.104497964699687,
+    "bits": 9738.810115262919,
+    "bytes": 3137
+   },
+   "code-rust": {
+    "lane": "code",
+    "bpb": 3.398329538227263,
+    "bits": 124562.3708941821,
+    "bytes": 36654
+   },
+   "en-fineweb-edu": {
+    "lane": "english",
+    "bpb": 1.768151166050091,
+    "bits": 26113.824571393794,
+    "bytes": 14769
+   },
+   "ind-bn-fw2": {
+    "lane": "indic",
+    "bpb": 2.1409259404129504,
+    "bits": 16020.548812110106,
+    "bytes": 7483
+   },
+   "ind-bn-sangraha-v": {
+    "lane": "indic",
+    "bpb": 2.4405624087160738,
+    "bits": 67710.96346741875,
+    "bytes": 27744
+   },
+   "ind-gu-fw2": {
+    "lane": "indic",
+    "bpb": 2.145410784693894,
+    "bits": 35603.09197199517,
+    "bytes": 16595
+   },
+   "ind-hi-fw2": {
+    "lane": "indic",
+    "bpb": 1.9671116495588685,
+    "bits": 17566.307030560696,
+    "bytes": 8930
+   },
+   "ind-hi-indiccorp": {
+    "lane": "indic",
+    "bpb": 2.1123079555596105,
+    "bits": 5107.560636543138,
+    "bytes": 2418
+   },
+   "ind-hi-sangraha-s": {
+    "lane": "indic",
+    "bpb": 2.055078186380924,
+    "bits": 52118.83788480661,
+    "bytes": 25361
+   },
+   "ind-hi-sangraha-v": {
+    "lane": "indic",
+    "bpb": 1.9275146228631956,
+    "bits": 28322.899868351797,
+    "bytes": 14694
+   },
+   "ind-kn-fw2": {
+    "lane": "indic",
+    "bpb": 2.2685172699967437,
+    "bits": 88653.65491147275,
+    "bytes": 39080
+   },
+   "ind-kn-sangraha-s": {
+    "lane": "indic",
+    "bpb": 1.9023642155626852,
+    "bits": 28297.667706494944,
+    "bytes": 14875
+   },
+   "ind-kn-sangraha-v": {
+    "lane": "indic",
+    "bpb": 1.7553281916329577,
+    "bits": 9942.178877409073,
+    "bytes": 5664
+   },
+   "ind-ml-fw2": {
+    "lane": "indic",
+    "bpb": 1.7857473910232222,
+    "bits": 8323.368589559239,
+    "bytes": 4661
+   },
+   "ind-mr-fw2": {
+    "lane": "indic",
+    "bpb": 2.0235090577325394,
+    "bits": 39480.68522541958,
+    "bytes": 19511
+   },
+   "ind-mr-sangraha-v": {
+    "lane": "indic",
+    "bpb": 1.9581376363119871,
+    "bits": 5639.436392578523,
+    "bytes": 2880
+   },
+   "ind-or-fw2": {
+    "lane": "indic",
+    "bpb": 1.8484203055601092,
+    "bits": 9866.867591079863,
+    "bytes": 5338
+   },
+   "ind-sa-fw2": {
+    "lane": "indic",
+    "bpb": 2.5652517481505686,
+    "bits": 57461.63915857274,
+    "bytes": 22400
+   },
+   "ind-ta-fw2": {
+    "lane": "indic",
+    "bpb": 1.9536373099816216,
+    "bits": 51054.403821749715,
+    "bytes": 26133
+   },
+   "ind-ta-sangraha-s": {
+    "lane": "indic",
+    "bpb": 2.1117201197284174,
+    "bits": 7441.701701922943,
+    "bytes": 3524
+   },
+   "ind-ta-sangraha-v": {
+    "lane": "indic",
+    "bpb": 1.9271474475225163,
+    "bits": 12547.657030819104,
+    "bytes": 6511
+   },
+   "ind-te-fw2": {
+    "lane": "indic",
+    "bpb": 2.191612400359449,
+    "bits": 15439.909360532318,
+    "bytes": 7045
+   },
+   "ind-te-sangraha-s": {
+    "lane": "indic",
+    "bpb": 1.9217304353814282,
+    "bits": 179301.29308195802,
+    "bytes": 93302
+   },
+   "ind-te-sangraha-v": {
+    "lane": "indic",
+    "bpb": 2.1236603882428864,
+    "bits": 17702.832996392703,
+    "bytes": 8336
+   },
+   "math-megamath": {
+    "lane": "math",
+    "bpb": 3.0310984967885832,
+    "bits": 18423.01666348101,
+    "bytes": 6078
+   },
+   "sci-finepdfs": {
+    "lane": "science",
+    "bpb": 1.7089613412518958,
+    "bits": 9790.63952403211,
+    "bytes": 5729
+   }
+  },
+  "lane_pack_mean": {
+   "code-adjacent": 2.779462634025762,
+   "code": 3.692126115381369,
+   "english": 1.768151166050091,
+   "indic": 2.0536045459701264,
+   "math": 3.0310984967885832,
+   "science": 1.7089613412518958
+  },
+  "bits": {
+   "code-adjacent": 79882.78229760387,
+   "code": 231738.80935200898,
+   "english": 26113.824571393794,
+   "indic": 753603.506117748,
+   "math": 18423.01666348101,
+   "science": 9790.63952403211
+  },
+  "bytes": {
+   "code-adjacent": 28749,
+   "code": 65285,
+   "english": 14769,
+   "indic": 362485,
+   "math": 6078,
+   "science": 5729
+  },
+  "tokens": {
+   "code-adjacent": 7671,
+   "code": 18061,
+   "english": 3362,
+   "indic": 44549,
+   "math": 2196,
+   "science": 1243
+  },
+  "docs": {
+   "code-adjacent": 6,
+   "code": 12,
+   "english": 2,
+   "indic": 42,
+   "math": 2,
+   "science": 2
+  },
+  "definition": "metric_v1: pooled bits / pooled n_raw_bytes, validation split, final EOS scored, one leading EOS per document, window 2048",
+  "seconds": 203.1
+ },
+ "C_final_eos_not_scored_eos_start": {
+  "bpb": 2.313973815918724,
+  "per_lane": {
+   "code-adjacent": 2.773452002713676,
+   "code": 3.5452043019206045,
+   "english": 1.764157340285436,
+   "indic": 2.0760412678255924,
+   "math": 3.0217751125359755,
+   "science": 1.6986451848358899
+  },
+  "per_pack": {
+   "cadj-commits": {
+    "lane": "code-adjacent",
+    "bpb": 3.2099547374493484,
+    "bits": 8798.485935348664,
+    "bytes": 2741
+   },
+   "cadj-notebooks": {
+    "lane": "code-adjacent",
+    "bpb": 2.83610993073567,
+    "bits": 59810.722329284545,
+    "bytes": 21089
+   },
+   "cadj-stackexchange": {
+    "lane": "code-adjacent",
+    "bpb": 2.2615904373617135,
+    "bits": 11124.763361382269,
+    "bytes": 4919
+   },
+   "code-cpp": {
+    "lane": "code",
+    "bpb": 3.8035958797683573,
+    "bits": 12753.456984863302,
+    "bytes": 3353
+   },
+   "code-go": {
+    "lane": "code",
+    "bpb": 4.618008533645124,
+    "bits": 25352.866849711732,
+    "bytes": 5490
+   },
+   "code-java": {
+    "lane": "code",
+    "bpb": 3.577097363224716,
+    "bits": 2278.611020374144,
+    "bytes": 637
+   },
+   "code-js-ts": {
+    "lane": "code",
+    "bpb": 3.550596713495199,
+    "bits": 56859.25576991212,
+    "bytes": 16014
+   },
+   "code-python": {
+    "lane": "code",
+    "bpb": 3.0889439910347614,
+    "bits": 9690.017299876046,
+    "bytes": 3137
+   },
+   "code-rust": {
+    "lane": "code",
+    "bpb": 3.39702228750339,
+    "bits": 124514.45492614926,
+    "bytes": 36654
+   },
+   "en-fineweb-edu": {
+    "lane": "english",
+    "bpb": 1.764157340285436,
+    "bits": 26054.839758675604,
+    "bytes": 14769
+   },
+   "ind-bn-fw2": {
+    "lane": "indic",
+    "bpb": 2.13397592949064,
+    "bits": 15968.541880378458,
+    "bytes": 7483
+   },
+   "ind-bn-sangraha-v": {
+    "lane": "indic",
+    "bpb": 2.438710958251168,
+    "bits": 67659.59682572041,
+    "bytes": 27744
+   },
+   "ind-gu-fw2": {
+    "lane": "indic",
+    "bpb": 2.1422552584986456,
+    "bits": 35550.726014785025,
+    "bytes": 16595
+   },
+   "ind-hi-fw2": {
+    "lane": "indic",
+    "bpb": 1.9611890443776014,
+    "bits": 17513.41816629198,
+    "bytes": 8930
+   },
+   "ind-hi-indiccorp": {
+    "lane": "indic",
+    "bpb": 2.090727659018552,
+    "bits": 5055.379479506859,
+    "bytes": 2418
+   },
+   "ind-hi-sangraha-s": {
+    "lane": "indic",
+    "bpb": 2.0530339183345943,
+    "bits": 52066.99320288365,
+    "bytes": 25361
+   },
+   "ind-hi-sangraha-v": {
+    "lane": "indic",
+    "bpb": 1.9240699098527707,
+    "bits": 28272.283255376613,
+    "bytes": 14694
+   },
+   "ind-kn-fw2": {
+    "lane": "indic",
+    "bpb": 2.26714167255525,
+    "bits": 88599.89656345916,
+    "bytes": 39080
+   },
+   "ind-kn-sangraha-s": {
+    "lane": "indic",
+    "bpb": 1.89903496960323,
+    "bits": 28248.145172848046,
+    "bytes": 14875
+   },
+   "ind-kn-sangraha-v": {
+    "lane": "indic",
+    "bpb": 1.7465942169183137,
+    "bits": 9892.709644625329,
+    "bytes": 5664
+   },
+   "ind-ml-fw2": {
+    "lane": "indic",
+    "bpb": 1.7737671384536944,
+    "bits": 8267.528632332669,
+    "bytes": 4661
+   },
+   "ind-mr-fw2": {
+    "lane": "indic",
+    "bpb": 2.0209244753415074,
+    "bits": 39430.25743838815,
+    "bytes": 19511
+   },
+   "ind-mr-sangraha-v": {
+    "lane": "indic",
+    "bpb": 1.9412196341535524,
+    "bits": 5590.712546362231,
+    "bytes": 2880
+   },
+   "ind-or-fw2": {
+    "lane": "indic",
+    "bpb": 1.8386596347982196,
+    "bits": 9814.765130552896,
+    "bytes": 5338
+   },
+   "ind-sa-fw2": {
+    "lane": "indic",
+    "bpb": 2.5629915589093906,
+    "bits": 57411.01091957035,
+    "bytes": 22400
+   },
+   "ind-ta-fw2": {
+    "lane": "indic",
+    "bpb": 1.9516160559901452,
+    "bits": 51001.582391190466,
+    "bytes": 26133
+   },
+   "ind-ta-sangraha-s": {
+    "lane": "indic",
+    "bpb": 2.0978216289572593,
+    "bits": 7392.723420445382,
+    "bytes": 3524
+   },
+   "ind-ta-sangraha-v": {
+    "lane": "indic",
+    "bpb": 1.9195682247688446,
+    "bits": 12498.308711469947,
+    "bytes": 6511
+   },
+   "ind-te-fw2": {
+    "lane": "indic",
+    "bpb": 2.1844905646592223,
+    "bits": 15389.736028024221,
+    "bytes": 7045
+   },
+   "ind-te-sangraha-s": {
+    "lane": "indic",
+    "bpb": 1.9212226637917438,
+    "bits": 179253.91697709728,
+    "bytes": 93302
+   },
+   "ind-te-sangraha-v": {
+    "lane": "indic",
+    "bpb": 2.1179926303323793,
+    "bits": 17655.586566450715,
+    "bytes": 8336
+   },
+   "math-megamath": {
+    "lane": "math",
+    "bpb": 3.0217751125359755,
+    "bits": 18366.34913399366,
+    "bytes": 6078
+   },
+   "sci-finepdfs": {
+    "lane": "science",
+    "bpb": 1.6986451848358899,
+    "bits": 9731.538263924813,
+    "bytes": 5729
+   }
+  },
+  "lane_pack_mean": {
+   "code-adjacent": 2.769218368515577,
+   "code": 3.672544128111925,
+   "english": 1.764157340285436,
+   "indic": 2.0470003689074634,
+   "math": 3.0217751125359755,
+   "science": 1.6986451848358899
+  },
+  "bits": {
+   "code-adjacent": 79733.97162601548,
+   "code": 231448.66285088667,
+   "english": 26054.839758675604,
+   "indic": 752533.8189677598,
+   "math": 18366.34913399366,
+   "science": 9731.538263924813
+  },
+  "bytes": {
+   "code-adjacent": 28749,
+   "code": 65285,
+   "english": 14769,
+   "indic": 362485,
+   "math": 6078,
+   "science": 5729
+  },
+  "tokens": {
+   "code-adjacent": 7665,
+   "code": 18049,
+   "english": 3360,
+   "indic": 44507,
+   "math": 2194,
+   "science": 1241
+  },
+  "docs": {
+   "code-adjacent": 6,
+   "code": 12,
+   "english": 2,
+   "indic": 42,
+   "math": 2,
+   "science": 2
+  },
+  "definition": "metric_v1: pooled bits / pooled n_raw_bytes, validation split, final EOS not scored, one leading EOS per document, window 2048",
+  "seconds": 205.8
+ },
+ "D_lab_rule_971_bos_start": {
+  "bpb": 2.298342726872384,
+  "per_lane": {
+   "code-adjacent": 2.771510319142062,
+   "code": 3.5435273382421077,
+   "english": 1.7618232598716765,
+   "indic": 2.055995439780492,
+   "math": 3.0165952824459796,
+   "science": 1.689266251646043
+  },
+  "per_pack": {
+   "cadj-commits": {
+    "lane": "code-adjacent",
+    "bpb": 3.2044023503871073,
+    "bits": 8783.266842411062,
+    "bytes": 2741
+   },
+   "cadj-notebooks": {
+    "lane": "code-adjacent",
+    "bpb": 2.835524850314154,
+    "bits": 59798.383568275196,
+    "bytes": 21089
+   },
+   "cadj-stackexchange": {
+    "lane": "code-adjacent",
+    "bpb": 2.2558446339355296,
+    "bits": 11096.49975432887,
+    "bytes": 4919
+   },
+   "code-cpp": {
+    "lane": "code",
+    "bpb": 3.805571254120747,
+    "bits": 12760.080415066865,
+    "bytes": 3353
+   },
+   "code-go": {
+    "lane": "code",
+    "bpb": 4.599720663029354,
+    "bits": 25252.466440031152,
+    "bytes": 5490
+   },
+   "code-java": {
+    "lane": "code",
+    "bpb": 3.6178062304094265,
+    "bits": 2304.542568770805,
+    "bytes": 637
+   },
+   "code-js-ts": {
+    "lane": "code",
+    "bpb": 3.550569894253351,
+    "bits": 56858.82628657316,
+    "bytes": 16014
+   },
+   "code-python": {
+    "lane": "code",
+    "bpb": 3.0939168470162985,
+    "bits": 9705.617149090129,
+    "bytes": 3137
+   },
+   "code-rust": {
+    "lane": "code",
+    "bpb": 3.3954725109839,
+    "bits": 124457.64941760387,
+    "bytes": 36654
+   },
+   "en-fineweb-edu": {
+    "lane": "english",
+    "bpb": 1.7618232598716765,
+    "bits": 26020.36772504479,
+    "bytes": 14769
+   },
+   "ind-bn-fw2": {
+    "lane": "indic",
+    "bpb": 2.071260529454769,
+    "bits": 15499.242541910036,
+    "bytes": 7483
+   },
+   "ind-bn-sangraha-v": {
+    "lane": "indic",
+    "bpb": 2.4161895909604088,
+    "bits": 67034.76401160558,
+    "bytes": 27744
+   },
+   "ind-gu-fw2": {
+    "lane": "indic",
+    "bpb": 2.1138402092279263,
+    "bits": 35079.17827213743,
+    "bytes": 16595
+   },
+   "ind-hi-fw2": {
+    "lane": "indic",
+    "bpb": 1.9057212797424652,
+    "bits": 17018.091028100214,
+    "bytes": 8930
+   },
+   "ind-hi-indiccorp": {
+    "lane": "indic",
+    "bpb": 2.002657562429309,
+    "bits": 4842.425985954069,
+    "bytes": 2418
+   },
+   "ind-hi-sangraha-s": {
+    "lane": "indic",
+    "bpb": 2.0298144486860545,
+    "bits": 51478.12423312703,
+    "bytes": 25361
+   },
+   "ind-hi-sangraha-v": {
+    "lane": "indic",
+    "bpb": 1.8813670463243966,
+    "bits": 27644.807378690683,
+    "bytes": 14694
+   },
+   "ind-kn-fw2": {
+    "lane": "indic",
+    "bpb": 2.2609989019187675,
+    "bits": 88359.83708698544,
+    "bytes": 39080
+   },
+   "ind-kn-sangraha-s": {
+    "lane": "indic",
+    "bpb": 1.8827238811432274,
+    "bits": 28005.517732005508,
+    "bytes": 14875
+   },
+   "ind-kn-sangraha-v": {
+    "lane": "indic",
+    "bpb": 1.7069511700006494,
+    "bits": 9668.171426883679,
+    "bytes": 5664
+   },
+   "ind-ml-fw2": {
+    "lane": "indic",
+    "bpb": 1.7198873164870911,
+    "bits": 8016.394782146332,
+    "bytes": 4661
+   },
+   "ind-mr-fw2": {
+    "lane": "indic",
+    "bpb": 1.9977923485891962,
+    "bits": 38978.92651332381,
+    "bytes": 19511
+   },
+   "ind-mr-sangraha-v": {
+    "lane": "indic",
+    "bpb": 1.8413908814232314,
+    "bits": 5303.205738498907,
+    "bytes": 2880
+   },
+   "ind-or-fw2": {
+    "lane": "indic",
+    "bpb": 1.7921322521221459,
+    "bits": 9566.401961828014,
+    "bytes": 5338
+   },
+   "ind-sa-fw2": {
+    "lane": "indic",
+    "bpb": 2.528414478716469,
+    "bits": 56636.4843232489,
+    "bytes": 22400
+   },
+   "ind-ta-fw2": {
+    "lane": "indic",
+    "bpb": 1.9372247848944373,
+    "bits": 50625.49530364633,
+    "bytes": 26133
+   },
+   "ind-ta-sangraha-s": {
+    "lane": "indic",
+    "bpb": 2.079404258701128,
+    "bits": 7327.820607662775,
+    "bytes": 3524
+   },
+   "ind-ta-sangraha-v": {
+    "lane": "indic",
+    "bpb": 1.9046417751144245,
+    "bits": 12401.122597770018,
+    "bytes": 6511
+   },
+   "ind-te-fw2": {
+    "lane": "indic",
+    "bpb": 2.1589013417634177,
+    "bits": 15209.459952723277,
+    "bytes": 7045
+   },
+   "ind-te-sangraha-s": {
+    "lane": "indic",
+    "bpb": 1.91938375876991,
+    "bits": 179082.34346075015,
+    "bytes": 93302
+   },
+   "ind-te-sangraha-v": {
+    "lane": "indic",
+    "bpb": 2.0980916566499106,
+    "bits": 17489.692049833655,
+    "bytes": 8336
+   },
+   "math-megamath": {
+    "lane": "math",
+    "bpb": 3.0165952824459796,
+    "bits": 18334.866126706664,
+    "bytes": 6078
+   },
+   "sci-finepdfs": {
+    "lane": "science",
+    "bpb": 1.689266251646043,
+    "bits": 9677.80635568018,
+    "bytes": 5729
+   }
+  },
+  "lane_pack_mean": {
+   "code-adjacent": 2.765257278212264,
+   "code": 3.67717623330218,
+   "english": 1.7618232598716765,
+   "indic": 2.0118471177675876,
+   "math": 3.0165952824459796,
+   "science": 1.689266251646043
+  },
+  "bits": {
+   "code-adjacent": 79678.15016501513,
+   "code": 231339.18227713602,
+   "english": 26020.36772504479,
+   "indic": 745267.5069888316,
+   "math": 18334.866126706664,
+   "science": 9677.80635568018
+  },
+  "bytes": {
+   "code-adjacent": 28749,
+   "code": 65285,
+   "english": 14769,
+   "indic": 362485,
+   "math": 6078,
+   "science": 5729
+  },
+  "tokens": {
+   "code-adjacent": 7665,
+   "code": 18049,
+   "english": 3360,
+   "indic": 44507,
+   "math": 2194,
+   "science": 1241
+  },
+  "docs": {
+   "code-adjacent": 6,
+   "code": 12,
+   "english": 2,
+   "indic": 42,
+   "math": 2,
+   "science": 2
+  },
+  "definition": "metric_v1: pooled bits / pooled n_raw_bytes, validation split, final EOS not scored, one leading token 130725 per document, window 2048",
+  "seconds": 204.1
+ }
+}

@@ -1,0 +1,21 @@
+A_shipped: bpb 2.317458  tokens 77,082  bytes 483,095  docs 66  (199.7 s)
+B_pr_default_production_rule: bpb 2.317458  tokens 77,082  bytes 483,095  docs 66  (203.1 s)
+C_final_eos_not_scored_eos_start: bpb 2.313974  tokens 77,016  bytes 483,095  docs 66  (205.8 s)
+D_lab_rule_971_bos_start: bpb 2.298343  tokens 77,016  bytes 483,095  docs 66  (204.1 s)
+
+B - A (this PR's default vs shipped):     +0.00e+00 bpb
+B - C (scoring the final EOS):            +0.003485 bpb
+C - D (EOS vs BOS as start token):        +0.015631 bpb
+B - D (production rule vs #971 lab rule): +0.019116 bpb
+
+| lane | B production rule | D #971 lab rule | final EOS (B - C) | start token (C - D) |
+|---|---:|---:|---:|---:|
+| code | 3.549649 | 3.543527 | +0.004444 | +0.001677 |
+| code-adjacent | 2.778628 | 2.771510 | +0.005176 | +0.001942 |
+| english | 1.768151 | 1.761823 | +0.003994 | +0.002334 |
+| indic | 2.078992 | 2.055995 | +0.002951 | +0.020046 |
+| math | 3.031098 | 3.016595 | +0.009323 | +0.005180 |
+| science | 1.708961 | 1.689266 | +0.010316 | +0.009379 |
+
+wrote measure_metric_v1.json
+exit 0

@@ -69,8 +69,19 @@ def per_token_nll(model, tokens: torch.Tensor, ctx=None, chunk: int = 2048, retu
     return out
 
 
+EOS_ID = 130822   # p1536 <|endoftext|>: ends every corpus-v1 document; its KAS byte-table row is 13 bytes ('<|endoftext|>'), which are not stored text.
+                  # Callers should pass the manifest's eos_token_id, so a tokenizer change cannot silently pick the wrong id.
+
+
 class BpbAccumulator:
-    def __init__(self, counts: np.ndarray, token_bytes: np.ndarray, lanes: Sequence[str] = ()):
+    def __init__(self, counts: np.ndarray, token_bytes: np.ndarray, lanes: Sequence[str] = (), zero_byte_ids: Sequence[int] = (EOS_ID,),
+                 exclude_ids: Sequence[int] = ()):
+        """zero_byte_ids (default the EOS): scored targets that are not text; their bits count, their bytes are 0 (production rule, TSAI 3 Dec:
+        the final EOS is a scored target and adds no bytes). exclude_ids: targets that add neither bits nor bytes (#971's lab rule: pass the EOS).
+        The rest of this accumulator still differs from metric_v1: packed loader rows (not one document per window) and token bytes (n_bytes,
+        after the tokenizer normalizer, not n_raw_bytes)."""
+        self.zero_bytes = torch.as_tensor(list(zero_byte_ids), dtype=torch.long)
+        self.exclude = torch.as_tensor(list(exclude_ids), dtype=torch.long)
         self.bucket = torch.from_numpy(bucket_of(counts))
         self.tb = torch.as_tensor(np.asarray(token_bytes), dtype=torch.float64)
         self.nll = np.zeros(len(LABELS)); self.bytes = np.zeros(len(LABELS)); self.ntok = np.zeros(len(LABELS), dtype=np.int64)
@@ -80,8 +91,12 @@ class BpbAccumulator:
         """nll, targets, mask [B, T]; lane [B] (one label per row)."""
         nll = nll.double().cpu(); tg = targets.cpu()
         by = self.tb[tg]
-        if mask is not None:
-            keep = mask.cpu().bool(); by = by * keep; nll = nll * keep
+        keep = torch.ones(tg.shape, dtype=torch.bool) if mask is None else mask.cpu().bool()
+        if self.exclude.numel():
+            keep = keep & ~torch.isin(tg, self.exclude)                  # no bits, no bytes (#971's EOS rule)
+        if self.zero_bytes.numel():
+            by = by * ~torch.isin(tg, self.zero_bytes)                    # bits count, bytes 0 (production EOS rule)
+        by = by * keep; nll = nll * keep
         bk = self.bucket[tg]
         for k in range(len(LABELS)):
             sel = (bk == k)
