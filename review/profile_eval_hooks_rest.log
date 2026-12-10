@@ -1,0 +1,27 @@
+CPU: Intel64 Family 6 Model 183 Stepping 1, GenuineIntel, 24 logical cores, torch threads 16
+python 3.14.4, numpy 2.5.4, torch 2.13.0+cu126
+
+== Speed 1: token_counts_from_file, 33,554,432 uint32 ids (128 MB file), vocab 131,072, best of 3
+original: 0.140 s (240 M ids/s)   reviewed: 0.152 s (221 M ids/s)   same counts: True
+steps: read from file 0.025 s (18%) | cast to int64 0.040 s (29%) | max check (new) 0.016 s (12%) | bincount 0.058 s (42%)
+peak extra memory per chunk of 2^26 ids: int64 copy 512 MB (same in both); token_counts_from_shards now works in the same chunks (it copied a whole shard: 8 bytes per token)
+
+== Speed 2: stable_rank, fp32, best of 3
+Q 1024x1024            original    134.0 ms   reviewed    136.4 ms   Frobenius part alone   0.21 ms   value 254.3112 (original 254.3112)
+FFN down 1024x4096     original    150.4 ms   reviewed    149.3 ms   Frobenius part alone   0.20 ms   value 451.7384 (original 451.7384)
+experts 8x512x2048     original    232.5 ms   reviewed    229.8 ms   Frobenius part alone   1.27 ms   value 228.5689 (original 228.5689)
+experts 32x256x1024    original    202.4 ms   reviewed    196.4 ms   Frobenius part alone   1.19 ms   value 115.2743 (original 115.2743)
+the SVD is the whole cost (the Frobenius part is under 1%); one batched SVD for experts is not faster on CPU than the loop: same cost within noise
+why the full SVD stays: at random init sigma_2 / sigma_max = 0.9973 for 1024x4096, so power iteration for sigma_max alone converges very slowly
+
+== Dtype
+bucket_of: int64 counts, float64 log10; decade edges 9/10 ... 10^15-1/10^15 all in the right bucket: True (buckets cap at 7 = 1M+)
+token counts: int64 accumulators (no overflow below 9.2e18); file ids uint32 cast to int64 before bincount
+stable_rank 1024x4096: fp32 453.594055 vs fp64 453.593906 (relative 3.3e-07); bf16 weights: cast to fp32 is exact True, value 453.585510
+stable_rank experts 8x512x2048: fp32 228.506500 vs fp64 228.506220 (relative 1.2e-06); bf16 weights: cast to fp32 is exact True, value 228.509888
+InputScaleWatch: Python float (fp64); e_rms comes from residual_flow as an fp32 mean
+residual_flow ratio 1.0e-01 with the block output in bf16 (autocast): measured 1.0e-01
+residual_flow ratio 1.0e-02 with the block output in bf16 (autocast): measured 1.0e-02
+residual_flow ratio 1.0e-03 with the block output in bf16 (autocast): measured 1.9e-03
+residual_flow ratio 1.0e-04 with the block output in bf16 (autocast): measured 1.7e-03
+so under bf16 autocast a flow ratio below about 2e-3 is rounding noise; the ratios in the docstring (1.9 to 178) are far above it

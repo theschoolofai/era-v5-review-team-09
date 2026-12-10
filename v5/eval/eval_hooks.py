@@ -11,8 +11,10 @@ ntp loss on the same batch (gate). MTP losses are not part of bpb.
 """
 from __future__ import annotations
 
+import json
 import math
 import os
+import tempfile
 from typing import Dict, Iterable, List, Optional, Sequence
 
 import numpy as np
@@ -30,19 +32,47 @@ def bucket_of(counts: np.ndarray) -> np.ndarray:
     return b
 
 
+def _write_atomic(path: str, write) -> None:
+    """write(f) into a temporary file next to `path`, then rename it onto `path`: a killed job or a second process never sees half a file."""
+    d = os.path.dirname(path) or "."
+    os.makedirs(d, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=d, prefix=os.path.basename(path) + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as f:
+            write(f)
+        os.replace(tmp, path)
+    except BaseException:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+        raise
+
+
+def _add_counts(out: np.ndarray, ids, where: str) -> None:
+    x = np.asarray(ids, dtype=np.int64)
+    if x.size and int(x.max()) >= len(out):
+        raise ValueError(f"{where}: token id {int(x.max())} >= vocab {len(out)} (wrong vocab, tokenizer or dtype?)")
+    out += np.bincount(x, minlength=len(out))
+
+
 def token_counts_from_file(path: str, vocab: int, dtype=np.uint32, chunk: int = 1 << 26) -> np.ndarray:
-    mm = np.memmap(path, dtype=dtype, mode="r")
+    """Count of every token id 0..vocab-1 in a flat file of `dtype` ids (no header), `chunk` ids at a time. An empty file gives zeros (np.memmap cannot map it);
+    an id >= vocab raises: the file, the vocab or the dtype disagree (such ids used to be dropped without a word, and a huge id made bincount allocate max id + 1 counts)."""
     out = np.zeros(vocab, dtype=np.int64)
+    if os.path.getsize(path) == 0:
+        return out
+    mm = np.memmap(path, dtype=dtype, mode="r")
     for a in range(0, len(mm), chunk):
-        out += np.bincount(np.asarray(mm[a:a + chunk], dtype=np.int64), minlength=vocab)[:vocab]
+        _add_counts(out, mm[a:a + chunk], path)
     return out
 
 
-def token_counts_from_shards(shards: Sequence, vocab: int) -> np.ndarray:
+def token_counts_from_shards(shards: Sequence, vocab: int, chunk: int = 1 << 26) -> np.ndarray:
+    """Count of every token id over the shards whose split is "train" (a shard without a split counts as train), `chunk` ids at a time; an id >= vocab raises."""
     out = np.zeros(vocab, dtype=np.int64)
     for s in shards:
         if getattr(s, "split", "train") == "train":
-            out += np.bincount(np.asarray(s.tokens, dtype=np.int64), minlength=vocab)[:vocab]
+            for a in range(0, len(s.tokens), chunk):
+                _add_counts(out, s.tokens[a:a + chunk], f"shard {getattr(s, 'id', '?')}")
     return out
 
 
@@ -194,34 +224,50 @@ def residual_flow(model, tokens: torch.Tensor, ctx=None) -> dict:
 class InputScaleWatch:
     """the lead 30 Nov: track e_rms (residual_flow) per eval; the reference is the first eval at step >= ref_step (1000); warn when e_rms > factor (3) x the reference:
     a fast-growing input would crowd out the blocks at depth. The reference is kept in `path` (JSON, written once) so a restart on the same disk keeps it; when
-    the file is gone (a new spot node), the first eval after the restart becomes the reference and the result says ref_rebased True."""
+    the file is gone (a new spot node), the first eval after the restart becomes the reference and the result says ref_rebased True.
+    ref_rebased is True only when this process started past ref_step (a resumed run) and had to take a new reference; a fresh run whose eval steps skip ref_step
+    (evals every 300: the first at or past 1000 is 1200) is not rebased. A file that cannot be read (a job killed while writing it) counts as gone, and the file is
+    written under a temporary name and renamed. A NaN, inf or 0 e_rms is never taken as the reference (the next good eval is), and a NaN or inf e_rms always warns
+    (e_rms_ratio None): a NaN reference made every later ratio NaN, so the watch never warned again, and a 0 reference raised ZeroDivisionError."""
     def __init__(self, ref_step: int = 1000, factor: float = 3.0, path=None):
-        import json as _j
         self.ref_step, self.factor, self.path, self.ref, self.ref_at, self.rebased = int(ref_step), float(factor), path, None, None, False
+        self.first_step = None
         if path and os.path.exists(path):
-            d = _j.load(open(path)); self.ref, self.ref_at = float(d["e_rms_ref"]), int(d["step"])
-        self._json = _j
+            try:
+                with open(path, encoding="utf-8") as f:
+                    d = json.load(f)
+                ref, at = float(d["e_rms_ref"]), int(d["step"])
+            except (OSError, ValueError, KeyError, TypeError):
+                ref, at = None, None
+            if ref is not None and math.isfinite(ref) and ref > 0:
+                self.ref, self.ref_at = ref, at
 
     def update(self, step: int, e_rms: float) -> dict:
-        if self.ref is None and step >= self.ref_step:
-            self.ref, self.ref_at = float(e_rms), int(step)
-            self.rebased = step > self.ref_step and self.path is not None
+        e = float(e_rms)
+        if self.first_step is None:
+            self.first_step = int(step)
+        if self.ref is None and step >= self.ref_step and math.isfinite(e) and e > 0:
+            self.ref, self.ref_at = e, int(step)
+            self.rebased = self.path is not None and self.first_step > self.ref_step
             if self.path:
-                os.makedirs(os.path.dirname(self.path) or ".", exist_ok=True)
-                self._json.dump({"e_rms_ref": self.ref, "step": self.ref_at}, open(self.path, "w"))
-        ratio = None if self.ref is None else float(e_rms) / self.ref
-        warn = ratio is not None and ratio > self.factor
+                text = json.dumps({"e_rms_ref": self.ref, "step": self.ref_at})
+                _write_atomic(self.path, lambda f: f.write(text.encode("utf-8")))
+        ratio = None if self.ref is None or not math.isfinite(e) else e / self.ref
+        warn = not math.isfinite(e) or (ratio is not None and ratio > self.factor)
         return {"e_rms": float(e_rms), "e_rms_ref": self.ref, "e_rms_ref_step": self.ref_at, "e_rms_ratio": ratio, "e_rms_warn": bool(warn), "e_rms_ref_rebased": self.rebased}
 
 
 @torch.no_grad()
 def stable_rank(w: torch.Tensor) -> float:
-    """||W||_F^2 / sigma_max^2 (1 for a rank-one matrix, n for an orthogonal n x n one); 3-D tensors (experts) = mean over the leading dim."""
+    """||W||_F^2 / sigma_max^2 (1 for a rank-one matrix, n for an orthogonal n x n one); 3-D tensors (experts) = mean over the leading dim, in one batched SVD.
+    A zero or empty matrix gives 0.0 (no direction): it was NaN (a zero-initialised projection at step 0; one zero expert made the mean of all experts NaN) or IndexError.
+    The SVD runs in fp32 (bf16 weights are cast exactly)."""
     w = w.float()
-    if w.ndim == 3:
-        return float(torch.stack([torch.tensor(stable_rank(x)) for x in w]).mean())
-    s = torch.linalg.svdvals(w)
-    return float((s ** 2).sum() / (s[0] ** 2))
+    if w.numel() == 0:
+        return 0.0
+    s = torch.linalg.svdvals(w)                                                   # [..., k], largest first
+    top = s[..., :1].clamp_min(torch.finfo(s.dtype).tiny)
+    return float(((s / top) ** 2).sum(-1).mean())
 
 
 def stable_ranks(model, patterns=("q_proj.weight", "W_q.weight", "W_down", "down_proj.weight")) -> dict:
@@ -265,11 +311,31 @@ def model_score_fn(model, device="cpu", autocast=None):
     return score
 
 
-def token_counts_corpus_v1(vocab: int = 131072, cache: str = os.path.expandvars("$V5_ROOT/cache/token_counts_corpus_v1_train.npy")) -> np.ndarray:
-    """Counts of every token id over the corpus-v1 TRAIN shards (frequency buckets), computed once and cached (the shards are only read)."""
-    if os.path.exists(cache):
-        return np.load(cache)
+def token_counts_corpus_v1(vocab: int = 131072, cache: Optional[str] = None) -> np.ndarray:
+    """Counts of every token id over the corpus-v1 TRAIN shards (frequency buckets), computed once and cached (the shards are only read).
+    cache: default $V5_ROOT/cache/token_counts_corpus_v1_train.npy, read when the function is called (it was expanded once at import: an unset V5_ROOT made a folder
+    literally named "$V5_ROOT" in the working folder, and a V5_ROOT set later was ignored); V5_ROOT unset and no cache given: nothing is cached.
+    <cache>.json names the vocab and the train shards (id, token count, hashes) the counts came from; the cache is used only when both still match, so a new vocab or a new
+    corpus is counted again (it used to be read forever). Both files are written under a temporary name and renamed; a cache that cannot be read is counted again.
+    No train shards found (V5_CORPUS_V1 unset or wrong) raises: the counts were all zeros, every token in bucket "0", and the zeros were cached."""
     from v5.data import corpus_v1 as C
+    if cache is None and os.environ.get("V5_ROOT"):
+        cache = os.path.join(os.environ["V5_ROOT"], "cache", "token_counts_corpus_v1_train.npy")
+    rows = sorted(([m["shard_id"], int(m["token_count"]), m.get("hashes")] for m in C.read_manifests() if m["split"] == "train"), key=lambda r: r[0])
+    if not rows:
+        raise ValueError(f"no corpus-v1 train shards under {C.CORPUS_V1} (set V5_CORPUS_V1)")
+    key = json.dumps({"vocab": int(vocab), "train_shards": rows}, sort_keys=True)
+    if cache and os.path.exists(cache) and os.path.exists(cache + ".json"):
+        try:
+            with open(cache + ".json", encoding="utf-8") as f:
+                same = f.read() == key
+            out = np.load(cache) if same else None
+            if out is not None and out.shape == (int(vocab),) and out.dtype == np.int64:
+                return out
+        except (OSError, ValueError, EOFError):
+            pass
     out = token_counts_from_shards(C.load_shards(split="train"), vocab)
-    os.makedirs(os.path.dirname(cache), exist_ok=True); np.save(cache, out)
+    if cache:
+        _write_atomic(cache, lambda f: np.save(f, out))
+        _write_atomic(cache + ".json", lambda f: f.write(key.encode("utf-8")))
     return out

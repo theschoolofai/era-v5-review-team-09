@@ -1,0 +1,20 @@
+.F.FF..FFFFFFF..FFFFFF..F                                                [100%]
+=========================== short test summary info ===========================
+FAILED tests/gates/test_eval_hooks_diagnostics.py::test_counts_from_file_empty_file_gives_zeros
+FAILED tests/gates/test_eval_hooks_diagnostics.py::test_counts_from_file_rejects_an_id_past_the_vocab
+FAILED tests/gates/test_eval_hooks_diagnostics.py::test_counts_from_file_wrong_dtype_is_a_clear_error
+FAILED tests/gates/test_eval_hooks_diagnostics.py::test_counts_from_shards_rejects_an_id_past_the_vocab
+FAILED tests/gates/test_eval_hooks_diagnostics.py::test_corpus_v1_counts_with_v5_root_unset_make_no_dollar_folder
+FAILED tests/gates/test_eval_hooks_diagnostics.py::test_corpus_v1_counts_read_v5_root_when_called
+FAILED tests/gates/test_eval_hooks_diagnostics.py::test_corpus_v1_cache_follows_vocab_and_shards
+FAILED tests/gates/test_eval_hooks_diagnostics.py::test_corpus_v1_no_train_shards_is_an_error_not_zeros
+FAILED tests/gates/test_eval_hooks_diagnostics.py::test_corpus_v1_crash_while_saving_leaves_no_half_file
+FAILED tests/gates/test_eval_hooks_diagnostics.py::test_watch_fresh_run_is_not_rebased
+FAILED tests/gates/test_eval_hooks_diagnostics.py::test_watch_survives_a_broken_reference_file[]
+FAILED tests/gates/test_eval_hooks_diagnostics.py::test_watch_survives_a_broken_reference_file[{"e_rms_ref": 1.]
+FAILED tests/gates/test_eval_hooks_diagnostics.py::test_watch_survives_a_broken_reference_file[not json]
+FAILED tests/gates/test_eval_hooks_diagnostics.py::test_watch_survives_a_broken_reference_file[{"step": 1000}]
+FAILED tests/gates/test_eval_hooks_diagnostics.py::test_watch_warns_on_nan_and_never_takes_nan_as_reference
+FAILED tests/gates/test_eval_hooks_diagnostics.py::test_watch_zero_is_not_a_reference
+FAILED tests/gates/test_eval_hooks_diagnostics.py::test_stable_rank_zero_and_empty_are_zero_not_nan
+17 failed, 8 passed in 2.42s
