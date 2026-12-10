@@ -16,10 +16,10 @@ def test_every_token_is_predicted_exactly_once_with_one_leading_eos():
         assert all(len(i) == len(t) <= window for i, t in got)      # inputs and targets line up and never exceed the window
 
 
-def test_windows_do_not_carry_context():
+def test_later_windows_keep_one_token_of_context():
     toks = np.arange(1, 8, dtype=np.int64)
     w = list(M.windows_of(toks, EOS, 3))
-    assert [i.tolist() for i, _ in w] == [[EOS, 1, 2], [3, 4, 5], [6]]   # a window's context is the window itself
+    assert [i.tolist() for i, _ in w] == [[EOS, 1, 2], [3, 4, 5], [6]]   # window 2 predicts 4 from 3, the last target of window 1 (Team 5's rule)
 
 
 def test_single_token_document_and_ln2():
